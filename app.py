@@ -2,32 +2,42 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-st.set_page_config(page_title="Simple Sales Tracker", layout="centered")
-st.title("Simple Business Analysis")
+st.set_page_config(page_title="Product Analysis", layout="wide")
+
+st.title("🎯 Product Performance Analysis")
+st.markdown("A concise look at **Sales**, **Margins**, and **Growth**.")
 
 data = {
-    'Month': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-    'Electronics': [450, 520, 610, 580, 720, 850],
-    'Clothing': [300, 280, 350, 400, 450, 500],
-    'Profit': [120, 150, 180, 160, 210, 240]
+    'Category': ['Electronics', 'Furniture', 'Office Supplies', 'Tech Gadgets'],
+    'Monthly_Sales': [8500, 6200, 4100, 9300],
+    'Profit_Margin': [15, 12, 25, 20], # Percentage
+    'Growth_Rate': [2.5, -1.2, 0.5, 4.8]
 }
 df = pd.DataFrame(data)
 
-total_sales = df['Electronics'].sum() + df['Clothing'].sum()
-total_profit = df['Profit'].sum()
+col1, col2, col3 = st.columns(3)
+total_sales = df['Monthly_Sales'].sum()
+avg_margin = df['Profit_Margin'].mean()
 
-col1, col2 = st.columns(2)
-col1.metric("Total Yearly Sales", f"${total_sales}")
-col2.metric("Total Yearly Profit", f"${total_profit}", delta="+15%")
+col1.metric("Total Revenue", f"${total_sales:,}")
+col2.metric("Average Margin", f"{avg_margin}%")
+col3.metric("Top Performer", "Tech Gadgets")
 
 st.divider()
 
-st.subheader("Sales by Category")
+left_col, right_col = st.columns(2)
 
-st.bar_chart(df.set_index('Month')[['Electronics', 'Clothing']])
+with left_col:
+    st.subheader("Revenue by Category")
+  
+    st.bar_chart(data=df, x='Category', y='Monthly_Sales')
 
-st.subheader("Monthly Profit Trend")
+with right_col:
+    st.subheader("Profitability Analysis (%)")
+    
+    st.area_chart(data=df, x='Category', y='Profit_Margin')
 
-st.line_chart(df.set_index('Month')['Profit'])
+st.subheader("Growth Distribution")
+st.line_chart(data=df, x='Category', y='Growth_Rate')
 
-st.success("Analysis Complete: Business shows steady growth!")
+st.info("💡 Analysis: Tech Gadgets are driving both growth and revenue.")
